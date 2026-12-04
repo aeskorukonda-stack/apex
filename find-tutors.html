@@ -405,6 +405,47 @@
       .cards-grid { grid-template-columns: 1fr !important; }
       .footer-grid { grid-template-columns: 1fr !important; }
     }
+    /* Floating WhatsApp Button */
+.floating-wa-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  background-color: #25D366;
+  color: #ffffff !important;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+  z-index: 9998;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.floating-wa-btn:hover {
+  background-color: #1EBE5D;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.5);
+}
+
+@media (max-width: 768px) {
+  .floating-wa-btn {
+    bottom: 20px;
+    right: 16px;
+    width: 52px;
+    height: 52px;
+    font-size: 26px;
+  }
+
+  /* Lift button above the mobile bottom dock when logged in */
+  body.logged-in-mobile .floating-wa-btn,
+  body.has-dock .floating-wa-btn {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
   </style>
 </head>
 <body>
@@ -1226,5 +1267,14 @@ window.addEventListener("DOMContentLoaded", async () => {
   await fetchDirectoryData();
 });
 </script>
+  <!-- Floating WhatsApp Button -->
+<a href="https://wa.me/918106230665?text=Hi%20Apex%20Tuitions%2C%20I%20would%20like%20to%20know%20more."
+   class="floating-wa-btn"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Chat with us on WhatsApp"
+   title="Chat on WhatsApp">
+  <i class="fa-brands fa-whatsapp"></i>
+</a>
 </body>
 </html>
