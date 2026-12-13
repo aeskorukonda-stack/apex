@@ -1031,19 +1031,19 @@
           <div class="milestone-card">
             <span class="milestone-tag"><i class="fa-solid fa-star"></i> 1 Star Milestone</span>
             <h4>2 Confirmed Tuitions</h4>
-            <p>A teacher earns a star for two confirmed tuitions if ended after completing 30 days.</p>
+            <p>A teacher earns a star for every two confirmed tuitions sustained for at least 30 days. The tuition does not need to be ended.</p>
           </div>
           <div class="milestone-card">
             <span class="milestone-tag"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> Elite 5 Stars</span>
             <h4>10 Confirmed Tuitions</h4>
-            <p>Similarly, 5 stars are earned for 10 confirmed tuitions completed past the 30-day requirement.</p>
+            <p>Five stars are earned after 10 confirmed tuitions each reach 30 days, whether or not they have ended.</p>
           </div>
         </div>
 
         <div class="note-eligibility">
           <i class="fa-solid fa-circle-info" style="font-size:16px; margin-top:1px;"></i>
           <div>
-            <strong>Note on Eligibility:</strong> Only confirmed assignments successfully sustained for 30+ days and verified by students count toward your Star rank.
+            <strong>Note on Eligibility:</strong> Confirmed assignments count once they have been sustained for 30+ days. They do not need to be ended.
           </div>
         </div>
       </div>
@@ -2187,6 +2187,41 @@ async function applyAndSaveCroppedAvatar() {
   closeCropModal();
 }
 
+async function updateTeacherStarRating() {
+  if (currentRole !== 'teacher' || !currentUser) return;
+
+  const badge = document.getElementById("profileRatingBadge");
+  if (!badge) return;
+
+  // Active confirmed tuitions qualify as soon as they have crossed 30 days.
+  // Completed tuitions remain eligible too, so ending a tuition is not required.
+  const { data, error } = await db.from("enquiries")
+    .select("id, confirmed_at, created_at, status")
+    .eq("recipient_id", currentUser.id)
+    .in("status", ["Confirmed", "confirmed", "Completed", "completed"]);
+
+  if (error) {
+    console.error("Could not calculate teacher star rating:", error);
+    return;
+  }
+
+  const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const eligibleTuitions = (data || []).filter(item => {
+    const startDate = item.confirmed_at || item.created_at;
+    if (!startDate) return false;
+    const startTime = new Date(startDate).getTime();
+    return Number.isFinite(startTime) && now - startTime >= thirtyDaysMs;
+  });
+
+  const stars = Math.min(5, Math.floor(eligibleTuitions.length / 2));
+  const starIcons = Array.from({ length: 5 }, (_, index =>
+    `<i class="fa-${index < stars ? 'solid' : 'regular'} fa-star"></i>`
+  )).join("");
+
+  badge.innerHTML = `${starIcons} ${stars}/5 Stars`;
+}
+
 function populateUI(data) {
   const name = data.teacher_name || data.student_name || "Member";
   document.getElementById("profileName").textContent = name;
@@ -2251,6 +2286,7 @@ window.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("profileRatingBadge").classList.remove("hidden");
       document.getElementById("teacherStarRatingPanel").classList.remove("hidden");
       populateUI(t);
+      await updateTeacherStarRating();
     } else {
       const { data: s } = await db.from("students").select("*").eq("id", currentUser.id).maybeSingle();
       currentRole = 'student';
