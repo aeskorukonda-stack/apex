@@ -1721,7 +1721,7 @@
     <div class="header-right-actions">
      <nav class="nav-links-desktop">
   <a href="index.html" class="nav-link active">Home</a>
-  <a href="find-tutors.html" class="nav-link">Find Tutors</a>
+  <a href="find-tutors.html" class="nav-link" id="navBrowseLink">Find Tutors</a>
   <a href="resources.html" class="nav-link">Resources</a>
         
         <div class="dropdown-parent">
@@ -1747,13 +1747,12 @@
 
  <div class="mobile-drawer" id="mobileDrawer">
   <a href="index.html">Home</a>
-  <a href="find-tutors.html">Find Tutors</a>
+  <a href="find-tutors.html" id="mobileDrawerFindTutors">Find Tutors</a>
   <a href="resources.html">Resources</a>
   <a href="about.html">About Apex</a>
   <a href="feedback.html">Feedback</a>
   <a href="donate.html">Donate</a>
   <button type="button" id="mobileDrawerSignIn" onclick="openAuthView('signin'); toggleMobileNav();">Sign In</button>
-  <a href="find-tutors.html" id="mobileDrawerFindTutor">🔍 Find Tutors</a>
 </div>
 </header>
 
@@ -1850,7 +1849,7 @@
               </a>
              <a href="find-tutors.html" class="btn-welcome-tile tile-browse">
   <i class="fa-solid fa-magnifying-glass tile-main-icon"></i>
-  <span>Find Tutors</span>
+  <span id="welcomeBrowseLabel">Find Tutors</span>
   <span class="arrow-indicator"><i class="fa-solid fa-arrow-right"></i></span>
 </a>
             </div>
@@ -3811,11 +3810,19 @@ async function updateDockRoleLabel(userId) {
   if (!dockBrowseLabel || !userId) return;
 
   const { data: teacher } = await db.from("teachers").select("id").eq("id", userId).maybeSingle();
-  if (teacher) {
-    dockBrowseLabel.textContent = "Find Students";
-  } else {
-    dockBrowseLabel.textContent = "Find Tutors";
-  }
+  const browseLabel = teacher ? "Find Students" : "Find Tutors";
+
+  // Keep the desktop, mobile drawer, welcome card and bottom dock labels in sync.
+  const roleAwareBrowseLabels = [
+    document.getElementById("navBrowseLink"),
+    document.getElementById("mobileDrawerFindTutors"),
+    document.getElementById("welcomeBrowseLabel"),
+    dockBrowseLabel
+  ];
+
+  roleAwareBrowseLabels.forEach(element => {
+    if (element) element.textContent = browseLabel;
+  });
 }
 
 async function generateAndShareProfileCard() {
