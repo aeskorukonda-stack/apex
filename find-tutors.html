@@ -932,15 +932,15 @@ async function fetchDirectoryData() {
       document.getElementById("roleNotice").textContent = "Viewing Teachers & Students";
 
       const [teachersRes, studentsRes] = await Promise.all([
-        db.from('teachers').select('*').order('created_at', { ascending: false }),
-        db.from('students').select('*').order('created_at', { ascending: false }),
+        db.from('teachers').select('*').order('created_at', { ascending: true }),
+        db.from('students').select('*').order('created_at', { ascending: true }),
         syncGlobalConfirmedTuitions()
       ]);
 
       const tList = (teachersRes.data || []).map(item => ({ ...item, _entityType: 'teacher' }));
       const sList = (studentsRes.data || []).map(item => ({ ...item, _entityType: 'student' }));
 
-      rawData = [...tList, ...sList].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      rawData = [...tList, ...sList].sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
 
       if (rawData.length === 0) {
         grid.innerHTML = `
@@ -967,7 +967,7 @@ async function fetchDirectoryData() {
     }
 
     const [profilesRes] = await Promise.all([
-      db.from(targetTable).select('*').order('created_at', { ascending: false }),
+      db.from(targetTable).select('*').order('created_at', { ascending: true }),
       syncGlobalConfirmedTuitions()
     ]);
 
